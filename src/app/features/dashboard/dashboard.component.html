@@ -1,0 +1,210 @@
+<div class="dashboard-page">
+  @if (isLoading()) {
+    <div class="skeleton-loader">
+      <div class="skeleton title-skeleton"></div>
+      <div class="skeleton grid-skeleton"></div>
+    </div>
+  } @else if (error()) {
+    <div class="error-state">{{ error() }}</div>
+  } @else {
+    @switch (role()) {
+      @case ('owner') {
+        <div class="dash-view dash-owner">
+          <h2 class="dash-title">Owner dashboard</h2>
+          <p class="dash-sub">Full access</p>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Projects</div>
+              <div class="stat-value">{{ stats()?.totalProjects || 0 }}</div>
+              <i class="ti ti-folder stat-icon"></i>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Active Tasks</div>
+              <div class="stat-value">{{ stats()?.activeTasks || 0 }}</div>
+              <i class="ti ti-checkbox stat-icon"></i>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Pending Deliverables</div>
+              <div class="stat-value">{{ stats()?.pendingDeliverables || 0 }}</div>
+              <i class="ti ti-file-check stat-icon"></i>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Revenue</div>
+              <div class="stat-value">${{ stats()?.revenue || 0 }}</div>
+              <i class="ti ti-currency-dollar stat-icon"></i>
+            </div>
+          </div>
+          <div class="chart-row">
+            <div class="chart-card">Monthly revenue bar chart placeholder</div>
+            <div class="chart-card">Project status donut placeholder</div>
+          </div>
+          <div class="quick-actions">
+            <button class="action-btn">Add Customer</button>
+            <button class="action-btn">Add Staff</button>
+            <button class="action-btn">View Reports</button>
+          </div>
+          <div class="activity-feed">
+            <h3>Recent activity</h3>
+            <div class="feed-list">
+              <div class="feed-item">Project Alpha marked as completed</div>
+              <div class="feed-item">John logged 4 hours on Event B</div>
+            </div>
+          </div>
+        </div>
+      }
+      @case ('head') {
+        <div class="dash-view dash-head">
+          <h2 class="dash-title">Head dashboard</h2>
+          <p class="dash-sub">Manage and assign</p>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-label">My Projects</div>
+              <div class="stat-value">12</div>
+              <i class="ti ti-folder stat-icon"></i>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Pending Tasks</div>
+              <div class="stat-value">28</div>
+              <i class="ti ti-checkbox stat-icon"></i>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Team Size</div>
+              <div class="stat-value">6</div>
+              <i class="ti ti-users stat-icon"></i>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">This Month Events</div>
+              <div class="stat-value">4</div>
+              <i class="ti ti-calendar-event stat-icon"></i>
+            </div>
+          </div>
+          <div class="chart-row">
+            <div class="chart-card">Task completion ring</div>
+            <div class="chart-card">Deliverables status</div>
+          </div>
+          <div class="quick-actions">
+            <button class="action-btn">Assign Task</button>
+            <button class="action-btn">Create Project</button>
+            <button class="action-btn">Reports</button>
+          </div>
+          <div class="team-table-wrap">
+            <table class="team-table">
+              <thead>
+                <tr>
+                  <th>Staff</th>
+                  <th>Active Tasks</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Alice (Editor)</td>
+                  <td>5</td>
+                  <td>Available</td>
+                </tr>
+                <tr>
+                  <td>Bob (Shooter)</td>
+                  <td>2</td>
+                  <td>On Site</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+      @case ('editor') {
+        <div class="dash-view dash-editor">
+          <h2 class="dash-title">Editor dashboard</h2>
+          <p class="dash-sub">My tasks only</p>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-label">My Open Tasks</div>
+              <div class="stat-value">8</div>
+              <i class="ti ti-checkbox stat-icon"></i>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Due Today</div>
+              <div class="stat-value">2</div>
+              <i class="ti ti-clock stat-icon"></i>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Done This Week</div>
+              <div class="stat-value">14</div>
+              <i class="ti ti-check stat-icon"></i>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Pending Deliverables</div>
+              <div class="stat-value">3</div>
+              <i class="ti ti-file-check stat-icon"></i>
+            </div>
+          </div>
+          <div class="task-list">
+            <h3>My tasks</h3>
+            <div class="task-items">
+              <div class="task-item">Edit Wedding Highlights</div>
+              <div class="task-item">Color Grade Promo Video</div>
+            </div>
+          </div>
+          <div class="deliverables-timeline">
+            <h3>Deliverables</h3>
+            <div class="timeline-scroll">
+              <div class="status-chip">Draft</div>
+              <div class="status-chip">In Review</div>
+            </div>
+          </div>
+        </div>
+      }
+      @case ('shooter') {
+        <div class="dash-view dash-shooter">
+          <h2 class="dash-title">Shooter dashboard</h2>
+          <p class="dash-sub">Events and tasks</p>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-label">Upcoming Events</div>
+              <div class="stat-value">3</div>
+              <i class="ti ti-calendar-event stat-icon"></i>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">My Tasks</div>
+              <div class="stat-value">4</div>
+              <i class="ti ti-checkbox stat-icon"></i>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Hours Today</div>
+              <div class="stat-value">0</div>
+              <i class="ti ti-clock stat-icon"></i>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Logs This Week</div>
+              <div class="stat-value">12</div>
+              <i class="ti ti-file stat-icon"></i>
+            </div>
+          </div>
+          <div class="week-calendar">
+            <div class="day-cell">Mon</div>
+            <div class="day-cell has-event">Tue</div>
+            <div class="day-cell">Wed</div>
+            <div class="day-cell">Thu</div>
+            <div class="day-cell has-event">Fri</div>
+            <div class="day-cell has-event">Sat</div>
+            <div class="day-cell">Sun</div>
+          </div>
+          <div class="task-list">
+            <div class="task-item">Pack Gear for Event</div>
+            <div class="task-item">Upload Raw Footage</div>
+          </div>
+          <div class="quick-log-form">
+            <h3>Log hours</h3>
+            <form>
+              <input type="date" aria-label="Date" title="Date">
+              <input type="number" placeholder="Hours" aria-label="Hours" title="Hours">
+              <select aria-label="Project" title="Project"><option>Project A</option></select>
+              <textarea placeholder="Notes" aria-label="Notes" title="Notes"></textarea>
+              <button type="submit" class="action-btn">Save</button>
+            </form>
+          </div>
+        </div>
+      }
+    }
+  }
+</div>

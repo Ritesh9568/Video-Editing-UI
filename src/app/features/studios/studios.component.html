@@ -1,0 +1,46 @@
+<div class="studios-page">
+  <div class="page-header">
+    <h2 class="page-title">Studios</h2>
+    <button class="btn-add" (click)="showModal.set(true)">Add Studio</button>
+  </div>
+
+  <div class="studios-grid">
+    @for (studio of studios(); track studio.id) {
+      <div class="studio-card">
+        <div class="studio-header">
+          <h3>{{ studio.name }}</h3>
+          <span class="availability-badge" [class.available]="studio.status === 'Available'">{{ studio.status }}</span>
+        </div>
+        <div class="studio-details">
+          <p>Location: {{ studio.location }}</p>
+          <p>Capacity: {{ studio.capacity }}</p>
+        </div>
+        <div class="studio-actions">
+          <button class="action-btn">Edit</button>
+          <button class="action-btn delete">Delete</button>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (showModal()) {
+    <div class="modal-overlay" (click)="showModal.set(false)"></div>
+    <div class="modal-card">
+      <h3>{{ selectedStudio() ? 'Edit Studio' : 'Add Studio' }}</h3>
+      <form [formGroup]="studioForm">
+        <input formControlName="name" placeholder="Studio Name">
+        <input formControlName="location" placeholder="Location">
+        <input formControlName="capacity" type="number" placeholder="Capacity">
+        <select formControlName="status" aria-label="Status" title="Status">
+          <option value="Available">Available</option>
+          <option value="In Use">In Use</option>
+          <option value="Maintenance">Maintenance</option>
+        </select>
+        <div class="form-actions">
+          <button type="button" (click)="showModal.set(false)">Cancel</button>
+          <button type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  }
+</div>

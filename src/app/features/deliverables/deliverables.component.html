@@ -1,0 +1,28 @@
+<div class="kanban-board">
+  @for (col of columns(); track col) {
+    <div class="kanban-column"
+         cdkDropList
+         [id]="col"
+         [cdkDropListData]="deliverablesByColumn()[col]"
+         [cdkDropListConnectedTo]="columns()"
+         (cdkDropListDropped)="onDrop($event)">
+         
+      <div class="column-header">
+        <span>{{ col }}</span>
+        <span class="count-badge">{{ deliverablesByColumn()[col].length }}</span>
+      </div>
+      
+      @for (item of deliverablesByColumn()[col]; track item.id) {
+        <div class="deliverable-card" cdkDrag>
+          <div class="card-title">{{ item.title }}</div>
+          <div class="card-meta">
+            <span class="project-tag">{{ item.project }}</span>
+            <span class="file-badge">{{ item.type }}</span>
+            <span class="assignee">{{ item.assignee }}</span>
+            <span class="due-date">{{ item.dueDate }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

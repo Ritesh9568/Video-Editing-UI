@@ -1,0 +1,67 @@
+<div class="staff-page">
+  <div class="page-header">
+    <h2 class="page-title">Staff</h2>
+    <button class="btn-add" (click)="showModal.set(true)">Add Staff</button>
+  </div>
+
+  <table class="staff-table">
+    <thead>
+      <tr>
+        <th>Avatar</th>
+        <th>Name</th>
+        <th>Role</th>
+        <th>Email</th>
+        <th>Active Tasks</th>
+        <th>Last Active</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(member of staff(); track member.id) {
+        <tr class="staff-row">
+          <td>
+            <div class="avatar-circle">{{ member.name.substring(0,2).toUpperCase() }}</div>
+          </td>
+          <td>{{ member.name }}</td>
+          <td>
+            <select class="role-select" [value]="member.role" (change)="updateRole(member.id, $any($event.target).value)" aria-label="Role" title="Role">
+              <option value="owner">Owner</option>
+              <option value="head">Head</option>
+              <option value="editor">Editor</option>
+              <option value="shooter">Shooter</option>
+            </select>
+          </td>
+          <td>{{ member.email }}</td>
+          <td>{{ member.activeTasks }}</td>
+          <td>{{ member.lastActive }}</td>
+          <td>
+            <button class="action-btn">Edit</button>
+            <button class="action-btn delete">Remove</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if(showModal()) {
+    <div class="modal-overlay" (click)="showModal.set(false)"></div>
+    <div class="modal-card">
+      <h3>Add Staff</h3>
+      <form [formGroup]="staffForm">
+        <input formControlName="name" placeholder="Full Name">
+        <input formControlName="email" type="email" placeholder="Email Address" aria-label="Email Address" title="Email Address">
+        <select formControlName="role" aria-label="Role" title="Role">
+          <option value="editor">Editor</option>
+          <option value="shooter">Shooter</option>
+          <option value="head">Head</option>
+          <option value="owner">Owner</option>
+        </select>
+        <input formControlName="phone" placeholder="Phone Number">
+        <div class="form-actions">
+          <button type="button" (click)="showModal.set(false)">Cancel</button>
+          <button type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  }
+</div>

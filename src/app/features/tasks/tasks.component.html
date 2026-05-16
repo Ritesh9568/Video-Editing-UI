@@ -1,0 +1,108 @@
+<div class="tasks-page">
+  <div class="tasks-header">
+    <h2 class="page-title">Tasks</h2>
+    @if(isOwnerOrHead()) {
+      <button class="btn-add" (click)="showAddModal.set(true)">
+        <i class="ti ti-plus"></i> Add Task
+      </button>
+    }
+  </div>
+
+  <div class="filter-bar">
+    <div class="search-wrap">
+      <i class="ti ti-search"></i>
+      <input type="text" [formControl]="searchControl" placeholder="Search tasks...">
+    </div>
+    <select class="filter-select" aria-label="Status Filter" title="Status Filter">
+      <option value="">All Status</option>
+      <option value="todo">Todo</option>
+      <option value="in-progress">In Progress</option>
+      <option value="review">Review</option>
+      <option value="completed">Completed</option>
+    </select>
+    <select class="filter-select" aria-label="Priority Filter" title="Priority Filter">
+      <option value="">All Priorities</option>
+      <option value="high">High</option>
+      <option value="medium">Medium</option>
+      <option value="low">Low</option>
+    </select>
+    @if(isOwnerOrHead()) {
+      <select class="filter-select" aria-label="Assignee Filter" title="Assignee Filter">
+        <option value="">All Assignees</option>
+      </select>
+    }
+    <input type="date" class="filter-date" aria-label="Filter Date" title="Filter Date">
+  </div>
+
+  @if(isLoading()) {
+    <div class="skeleton-list">
+      <div class="skeleton-row"></div>
+      <div class="skeleton-row"></div>
+      <div class="skeleton-row"></div>
+      <div class="skeleton-row"></div>
+      <div class="skeleton-row"></div>
+    </div>
+  } @else if(error()) {
+    <div class="error-state">
+      <p>{{ error() }}</p>
+      <button class="retry-btn" (click)="loadTasks()">Retry</button>
+    </div>
+  } @else if(tasks().length === 0) {
+    <div class="empty-state">
+      <i class="ti ti-checkbox icon"></i>
+      <p>No tasks found</p>
+      @if(isOwnerOrHead()) {
+        <button class="btn-add" (click)="showAddModal.set(true)">Create first task</button>
+      }
+    </div>
+  } @else {
+    <div class="tasks-list">
+      @for(task of tasks(); track task.id) {
+        <div class="task-row" (click)="openDetail(task)" [class.task-row--selected]="selectedTask()?.id === task.id">
+          <div class="priority-badge" [class]="'priority-' + task.priority">{{ task.priority }}</div>
+          <div class="task-title">{{ task.title }}</div>
+          <div class="project-tag" [routerLink]="['/projects', task.projectId]">{{ task.projectName || 'Project' }}</div>
+          <div class="assignee-info">
+            <!-- Avatar/Name -->
+          </div>
+          <div class="due-date" [class.overdue]="task.isOverdue">{{ task.dueDate }}</div>
+          <div class="status-chip" [class]="'status-' + task.status" (click)="$event.stopPropagation(); toggleStatus(task)">
+            {{ task.status }}
+          </div>
+          <div class="action-menu">
+            @if(isOwnerOrHead()) {
+              <button>Edit</button>
+              <button (click)="$event.stopPropagation(); deleteTask(task.id)">Delete</button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if(selectedTask()) {
+    <div class="detail-overlay" (click)="closeDetail()"></div>
+    <div class="detail-panel">
+      <button class="close-btn" (click)="closeDetail()">X</button>
+      <h3>{{ selectedTask().title }}</h3>
+      <div class="detail-body">
+        <!-- Details, comments, logs -->
+      </div>
+    </div>
+  }
+
+  @if(showAddModal()) {
+    <div class="modal-overlay" (click)="showAddModal.set(false)"></div>
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <h3>Add task</h3>
+      <form [formGroup]="addEditForm" (ngSubmit)="submitAddEdit()">
+        <input type="text" formControlName="title" placeholder="Title">
+        <!-- Other inputs -->
+        <div class="modal-actions">
+          <button type="button" (click)="showAddModal.set(false)">Cancel</button>
+          <button type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  }
+</div>

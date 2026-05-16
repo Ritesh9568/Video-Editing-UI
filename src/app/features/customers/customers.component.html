@@ -1,0 +1,58 @@
+<div class="customers-page">
+  <div class="page-header">
+    <h2 class="page-title">Customers</h2>
+    <button class="btn-add" (click)="showPanel.set(true)">Add Customer</button>
+  </div>
+
+  <div class="search-filter-bar">
+    <input type="text" placeholder="Search customers..." class="search-input">
+    <select class="status-filter" aria-label="Status filter" title="Status filter">
+      <option value="">All Status</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Company</th>
+        <th>Contact</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(customer of customers(); track customer.id) {
+        <tr>
+          <td>{{ customer.company }}</td>
+          <td>{{ customer.name }}</td>
+          <td>{{ customer.email }}</td>
+          <td>{{ customer.phone }}</td>
+          <td>
+            <button class="action-btn">Edit</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if(showPanel()) {
+    <div class="slide-panel-overlay" (click)="showPanel.set(false)"></div>
+    <div class="slide-panel">
+      <h3>{{ selectedCustomer() ? 'Edit Customer' : 'Add Customer' }}</h3>
+      <form [formGroup]="customerForm" (ngSubmit)="submit()">
+        <input formControlName="company" placeholder="Company">
+        <input formControlName="name" placeholder="Contact Name">
+        <input formControlName="email" placeholder="Email">
+        <input formControlName="phone" placeholder="Phone">
+        <input formControlName="address" placeholder="Address">
+        <div class="form-actions">
+          <button type="button" (click)="showPanel.set(false)">Cancel</button>
+          <button type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  }
+</div>

@@ -1,0 +1,26 @@
+:root {
+  --bg-deep: #080809;
+  --bg-card: #111116;
+  --bg-surface: #17171e;
+  --bg-input: #0d0d11;
+  --border: #26263a;
+  --accent: #e63946;
+  --text-primary: #e8e8f0;
+  --text-mid: #8888a0;
+  --tc-green: #00ff87;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-body: 'Barlow', sans-serif;
+  --font-display: 'Barlow Condensed', sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+}
+
+* {
+  box-sizing: border-box;
+}

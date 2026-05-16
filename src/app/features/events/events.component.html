@@ -1,0 +1,42 @@
+<div class="events-page">
+  <div class="page-header">
+    <h2 class="page-title">Events</h2>
+    <div class="controls">
+      <button class="view-btn" [class.active]="viewMode() === 'calendar'" (click)="viewMode.set('calendar')">Calendar</button>
+      <button class="view-btn" [class.active]="viewMode() === 'list'" (click)="viewMode.set('list')">List</button>
+      @if (isOwnerOrHead()) {
+        <button class="btn-add">Add Event</button>
+      }
+    </div>
+  </div>
+
+  @if (viewMode() === 'calendar') {
+    <div class="calendar-wrap">
+      <div class="calendar-header">
+        <button (click)="prevMonth()">&lt;</button>
+        <span>{{ currentMonth() | date:'MMMM yyyy' }}</span>
+        <button (click)="nextMonth()">&gt;</button>
+      </div>
+      <div class="calendar-grid calendar-days-header">
+        <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+      </div>
+      <div class="calendar-grid">
+        @for (day of calendarDays(); track day.date) {
+          <div class="calendar-day" [class.other-month]="!day.currentMonth" [class.has-events]="day.events.length > 0">
+            <span class="day-number">{{ day.date }}</span>
+            <div class="event-dots">
+              @for (event of day.events; track event.id) {
+                <div class="event-dot" [title]="event.title"></div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="events-list">
+      <!-- List view placeholder -->
+      <p>List view coming soon.</p>
+    </div>
+  }
+</div>

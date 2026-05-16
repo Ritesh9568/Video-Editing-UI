@@ -1,0 +1,68 @@
+<div class="projects-page">
+  <div class="projects-header">
+    <h2 class="page-title">Projects</h2>
+    <div class="view-toggle">
+      <button [class.active]="viewMode() === 'card'" (click)="viewMode.set('card')" aria-label="Card View" title="Card View">
+        <i class="ti ti-layout-grid"></i>
+      </button>
+      <button [class.active]="viewMode() === 'list'" (click)="viewMode.set('list')" aria-label="List View" title="List View">
+        <i class="ti ti-list"></i>
+      </button>
+    </div>
+    <button class="btn-add">Add Project</button>
+  </div>
+
+  @if(isLoading()) {
+    <p>Loading projects...</p>
+  } @else if (error()) {
+    <p>{{ error() }}</p>
+  } @else {
+    @if(viewMode() === 'card') {
+      <div class="projects-grid">
+        @for(project of projects(); track project.id) {
+          <a class="project-card" [routerLink]="['/projects', project.id]">
+            <div class="project-card-header">
+              <span class="status-badge">{{ project.status }}</span>
+              <span class="customer-name">{{ project.customerName }}</span>
+            </div>
+            <h3 class="project-name">{{ project.name }}</h3>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar" [style.width]="project.progress + '%'"></div>
+            </div>
+            <div class="project-footer">
+              <div class="team-avatars">
+                <!-- Stacked avatars -->
+                <div>JS</div>
+                <div>AB</div>
+              </div>
+              <span class="due-date">{{ project.dueDate }}</span>
+            </div>
+          </a>
+        }
+      </div>
+    } @else {
+      <table class="projects-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th>Progress</th>
+            <th>Due Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for(project of projects(); track project.id) {
+            <tr>
+              <td>{{ project.name }}</td>
+              <td>{{ project.customerName }}</td>
+              <td>{{ project.status }}</td>
+              <td>{{ project.progress }}%</td>
+              <td>{{ project.dueDate }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</div>
