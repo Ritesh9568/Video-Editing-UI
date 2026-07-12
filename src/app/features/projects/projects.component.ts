@@ -1,3 +1,4 @@
+// File Path: src/app/features/projects/projects.component.ts
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -25,11 +26,13 @@ export class ProjectsComponent implements OnInit {
   loadProjects(): void {
     this.isLoading.set(true);
     this.projectService.getProjects().subscribe({
-      next: (data) => {
-        this.projects.set(data);
+      next: (data: any) => {
+        // Extract array from the paginated envelope safely
+        const list = data?.Data || data?.data || (Array.isArray(data) ? data : []);
+        this.projects.set(list);
         this.isLoading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(err.message || 'Error loading projects');
         this.isLoading.set(false);
       }

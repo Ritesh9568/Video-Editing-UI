@@ -57,7 +57,7 @@ canvas.bg-canvas {
   display: flex;
   align-items: center;
   overflow: hidden;
-  background: #0d0d11;
+  background: #0d0f14;
 }
 
 .tl-track--v { height: 22px; }
@@ -208,8 +208,8 @@ canvas.bg-canvas {
 }
 
 @keyframes playPulse {
-  0%, 100% { text-shadow: 0 0 2px rgba(230,57,70,0.2); }
-  50% { text-shadow: 0 0 10px rgba(230,57,70,0.8); }
+  0%, 100% { text-shadow: 0 0 2px rgba(79,143,240,0.2); }
+  50% { text-shadow: 0 0 10px rgba(79,143,240,0.8); }
 }
 
 .rec-dot {
@@ -249,7 +249,7 @@ canvas.bg-canvas {
   margin: 0 -2.5rem 1.5rem;
   height: 28px;
   overflow: hidden;
-  background: #0a0a0d;
+  background: #0a0c10;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   position: relative;
@@ -343,8 +343,8 @@ canvas.bg-canvas {
 
 .input-wrap input:focus {
   border-color: var(--accent);
-  background: #0f0f14;
-  box-shadow: 0 0 0 3px rgba(230,57,70,0.15);
+  background: #0e1015;
+  box-shadow: 0 0 0 3px rgba(79,143,240,0.15);
 }
 
 .input-line {
@@ -383,7 +383,7 @@ canvas.bg-canvas {
 }
 
 .err {
-  color: #ff6b75;
+  color: #f09595;
   font-size: 0.75rem;
   margin-top: 0.35rem;
   display: flex;
@@ -393,9 +393,9 @@ canvas.bg-canvas {
 }
 
 .alert {
-  background: rgba(230,57,70,0.08);
-  border: 1px solid rgba(230,57,70,0.25);
-  color: #ff6b75;
+  background: rgba(226,75,74,0.08);
+  border: 1px solid rgba(226,75,74,0.25);
+  color: #f09595;
   padding: 0.7rem 1rem;
   border-radius: 6px;
   font-size: 0.85rem;
@@ -453,7 +453,7 @@ canvas.bg-canvas {
 
 .btn-primary:hover:not(:disabled) {
   color: white;
-  box-shadow: 0 0 15px rgba(230,57,70,0.4);
+  box-shadow: 0 0 15px rgba(79,143,240,0.4);
 }
 
 .btn-primary:disabled {
@@ -500,15 +500,15 @@ canvas.bg-canvas {
 }
 
 .tape-mark:nth-child(odd) {
-  background: #0e0e13;
+  background: #0c0e13;
 }
 
 .clip-1 { width: 120px; background-color: #2a9d8f; }
-.clip-2 { width: 80px; background-color: #e63946; }
+.clip-2 { width: 80px; background-color: #4f8ff0; }
 .clip-3 { width: 200px; background-color: #f4a261; }
 .clip-4 { width: 150px; background-color: #457b9d; }
 .clip-5 { width: 100px; background-color: #2a9d8f; }
 .clip-6 { width: 140px; background-color: #2a9d8f; }
-.clip-7 { width: 60px; background-color: #e63946; }
+.clip-7 { width: 60px; background-color: #4f8ff0; }
 .clip-8 { width: 180px; background-color: #f4a261; }
 .clip-9 { width: 110px; background-color: #457b9d; }

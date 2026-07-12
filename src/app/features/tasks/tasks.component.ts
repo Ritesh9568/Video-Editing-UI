@@ -1,7 +1,7 @@
 // File Path: src/app/features/tasks/tasks.component.ts
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, FormControl } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormControl } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { TaskService } from '../../core/services/task.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -29,21 +29,19 @@ export class TasksComponent implements OnInit {
 
   role = this.auth.role;
   isOwnerOrHead = computed(() => ['owner','head'].includes(this.role()));
-
+  
   searchControl = new FormControl('');
-  addEditForm: FormGroup;
 
-  constructor() {
-    this.addEditForm = this.fb.group({
-      title: [''],
-      description: [''],
-      projectId: [''],
-      assigneeId: [''],
-      priority: [''],
-      dueDate: [''],
-      status: ['']
-    });
-  }
+  // Clean inline initialization to prevent '_syncPendingControls' errors
+  addEditForm = this.fb.group({
+    title: [''],
+    description: [''],
+    projectId: [''],
+    assigneeId: [''],
+    priority: [''],
+    dueDate: [''],
+    status: ['']
+  });
 
   ngOnInit(): void {
     this.loadTasks();
@@ -59,11 +57,13 @@ export class TasksComponent implements OnInit {
   loadTasks(): void {
     this.isLoading.set(true);
     this.taskService.getTasks(this.filters()).subscribe({
-      next: (data: any[]) => { // Explicit type assigned
-        this.tasks.set(data);
+      next: (data: any) => {
+        // Extract array from the paginated envelope safely
+        const list = data?.Data || data?.data || (Array.isArray(data) ? data : []);
+        this.tasks.set(list);
         this.isLoading.set(false);
       },
-      error: (err: any) => { // Explicit type assigned
+      error: (err: any) => {
         this.error.set(err.message || 'Error loading tasks');
         this.isLoading.set(false);
       }
@@ -79,13 +79,12 @@ export class TasksComponent implements OnInit {
   }
 
   toggleStatus(task: any): void {
-    // Aligned with backend status expectation: assigned -> accepted -> in_progress -> completed
     let nextStatus: string = 'in_progress';
     if (task.status === 'assigned') nextStatus = 'accepted';
     else if (task.status === 'accepted') nextStatus = 'in_progress';
     else if (task.status === 'in_progress') nextStatus = 'completed';
     else if (task.status === 'completed') nextStatus = 'assigned';
-
+    
     this.taskService.updateStatus(task.id, nextStatus).subscribe({
       next: () => {
         task.status = nextStatus;
@@ -109,7 +108,7 @@ export class TasksComponent implements OnInit {
           this.showAddModal.set(false);
           this.loadTasks();
         },
-        error: (err: any) => { // Explicit type assigned
+        error: (err: any) => {
           this.error.set(err.message || 'Error creating task');
         }
       });

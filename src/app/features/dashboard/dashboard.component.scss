@@ -148,7 +148,7 @@
 .team-table td {
   padding: 0.65rem 0.75rem;
   color: var(--text-primary);
-  border-bottom: 1px solid rgba(38,38,58,0.5);
+  border-bottom: 1px solid rgba(35,41,54,0.5);
 }
 
 .week-calendar {
@@ -201,7 +201,7 @@ h3 {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--bg-surface) 25%, #222230 50%, var(--bg-surface) 75%);
+  background: linear-gradient(90deg, var(--bg-surface) 25%, #1c212b 50%, var(--bg-surface) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite linear;
   border-radius: 4px;

@@ -1,111 +1,110 @@
-.events-page {
-  padding: 2rem;
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  margin: 0;
 }
 
 .controls {
   display: flex;
-  gap: 0.5rem;
+  gap: 8px;
 }
 
 .view-btn {
-  background: var(--bg-input);
-  border: 1px solid var(--border-suite);
-  color: var(--txt-secondary);
-  padding: 6px 12px;
-  border-radius: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-mid);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
   cursor: pointer;
-
-  &.active {
-    background: var(--border-suite);
-    color: var(--accent-render);
-  }
 }
 
-/* ── Futuristic Timeline Calendar Grid ── */
-.calendar-wrap {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-suite);
+.view-btn.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.btn-add {
+  background: var(--accent);
+  border: none;
   border-radius: 6px;
-  padding: 1.5rem;
-  margin-top: 2rem;
+  padding: 0.55rem 1rem;
+  color: white;
+  font-size: 0.875rem;
+  cursor: pointer;
 }
 
 .calendar-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
 
-  span {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 1.4rem;
-    text-transform: uppercase;
-    font-weight: 700;
-  }
-
-  button {
-    background: var(--bg-input);
-    border: 1px solid var(--border-suite);
-    color: var(--txt-primary);
-    width: 32px;
-    height: 32px;
-    border-radius: 4px;
-    cursor: pointer;
-
-    &:hover { border-color: var(--accent-render); }
-  }
+.calendar-header button {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 4px;
+  padding: 4px 12px;
+  cursor: pointer;
 }
 
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  gap: 2px;
+}
 
-  &.calendar-days-header {
-    text-align: center;
-    font-family: 'Barlow Condensed', sans-serif;
-    text-transform: uppercase;
-    font-size: 0.85rem;
-    color: var(--txt-secondary);
-    margin-bottom: 8px;
-  }
+.calendar-days-header div {
+  text-align: center;
+  font-weight: 600;
+  padding: 0.5rem;
+  color: var(--text-mid);
+  font-size: 0.875rem;
+  text-transform: uppercase;
 }
 
 .calendar-day {
-  height: 90px;
-  background: rgba(12, 12, 14, 0.3);
-  border: 1px solid var(--border-suite);
+  min-height: 80px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
   border-radius: 4px;
   padding: 6px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  font-size: 0.78rem;
+}
 
-  &.other-month {
-    opacity: 0.25;
-  }
+.calendar-day.has-events {
+  border-color: rgba(79,143,240,0.3);
+}
 
-  &.has-events {
-    border-color: rgba(255, 59, 48, 0.25);
-  }
+.calendar-day.other-month {
+  opacity: 0.4;
 }
 
 .day-number {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  color: var(--txt-secondary);
-}
-
-.event-dots {
-  display: flex;
-  gap: 3px;
-  flex-wrap: wrap;
+  color: var(--text-mid);
+  margin-bottom: 4px;
+  display: block;
 }
 
 .event-dot {
   width: 6px;
   height: 6px;
-  background: var(--accent-rec);
   border-radius: 50%;
-  box-shadow: var(--glow-red);
+  background: var(--accent);
+  margin: 2px 0;
 }

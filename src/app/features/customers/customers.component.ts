@@ -1,6 +1,7 @@
+// File Path: src/app/features/customers/customers.component.ts
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { CustomerService } from '../../core/services/customer.service';
 import { Customer } from '../../core/models/customer.model';
 
@@ -21,17 +22,14 @@ export class CustomersComponent implements OnInit {
   isLoading = signal(true);
   error = signal('');
 
-  customerForm: FormGroup;
-
-  constructor() {
-    this.customerForm = this.fb.group({
-      company: ['', Validators.required],
-      name: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
-      phone: [''],
-      address: ['']
-    });
-  }
+  // 1. Use fb.nonNullable.group to ensure types are strictly 'string' instead of 'string | null'
+  customerForm = this.fb.nonNullable.group({
+    company: ['', Validators.required],
+    name: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
+    phone: [''],
+    address: ['']
+  });
 
   ngOnInit(): void {
     this.loadCustomers();
@@ -40,11 +38,12 @@ export class CustomersComponent implements OnInit {
   loadCustomers(): void {
     this.isLoading.set(true);
     this.customerService.getCustomers().subscribe({
-      next: (data) => {
-        this.customers.set(data);
+      next: (data: any) => {
+        const list = data?.Data || data?.data || (Array.isArray(data) ? data : []);
+        this.customers.set(list);
         this.isLoading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(err.message || 'Error loading customers');
         this.isLoading.set(false);
       }
@@ -53,9 +52,15 @@ export class CustomersComponent implements OnInit {
 
   submit(): void {
     if (this.customerForm.valid) {
-      this.customerService.createCustomer(this.customerForm.value).subscribe(() => {
-        this.showPanel.set(false);
-        this.loadCustomers();
+      // 2. Use getRawValue() to extract a strongly typed non-partial request object
+      const requestData = this.customerForm.getRawValue();
+      
+      this.customerService.createCustomer(requestData).subscribe({
+        next: () => {
+          this.showPanel.set(false);
+          this.loadCustomers();
+        },
+        error: (err: any) => console.error(err)
       });
     }
   }
