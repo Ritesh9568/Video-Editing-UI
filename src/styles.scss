@@ -1,26 +1,137 @@
-:root {
-  --bg-deep: #080809;
-  --bg-card: #111116;
-  --bg-surface: #17171e;
-  --bg-input: #0d0d11;
-  --border: #26263a;
-  --accent: #e63946;
-  --text-primary: #e8e8f0;
-  --text-mid: #8888a0;
-  --tc-green: #00ff87;
-  --font-mono: 'Share Tech Mono', monospace;
-  --font-body: 'Barlow', sans-serif;
-  --font-display: 'Barlow Condensed', sans-serif;
-}
+/* ── VideoPortal Global Suite Styles ── */
+@import "https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css";
 
-body {
-  margin: 0;
-  padding: 0;
-  background-color: var(--bg-deep);
-  color: var(--text-primary);
-  font-family: var(--font-body);
+:root {
+  --bg-suite: #0b0b0d;             /* Obsidian suite background */
+  --bg-panel: #111116;             /* Glassmorphic card background */
+  --bg-input: #17171d;             /* Timeline input field background */
+  --border-suite: #202129;         /* Post-production track borders */
+
+  --accent-rec: #ff3b30;           /* Active recording red */
+  --accent-render: #00f0ff;        /* Render/waveform cyan */
+  --accent-audio: #34c759;         /* Safe audio green */
+  --accent-orange: #ff9500;        /* Warning/In-Review amber */
+
+  --txt-primary: #f5f5f7;          /* Premium ice white */
+  --txt-secondary: #8e8e93;        /* Muted timeline gray */
+  --txt-muted: #48484a;            /* Hidden/locked tracks */
+
+  --glass-blur: blur(12px);
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-sans: 'Barlow', sans-serif;
+  --glow-cyan: 0 0 10px rgba(0, 240, 255, 0.4);
+  --glow-red: 0 0 10px rgba(255, 59, 48, 0.4);
 }
 
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-suite);
+  color: var(--txt-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* ── Timeline Scrollbars ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-suite);
+  border-left: 1px solid var(--border-suite);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-suite);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-render);
+  box-shadow: var(--glow-cyan);
+}
+
+/* ── Global Layout Atoms ── */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-suite);
+  padding: 1.5rem 2rem;
+  background: rgba(17, 17, 22, 0.85);
+  backdrop-filter: var(--glass-blur);
+}
+
+.page-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--txt-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--accent-rec);
+    border-radius: 50%;
+    box-shadow: var(--glow-red);
+  }
+}
+
+.btn-add {
+  background: linear-gradient(135deg, var(--bg-panel), #1e1e24);
+  border: 1px solid var(--accent-render);
+  color: var(--accent-render);
+  padding: 0.6rem 1.2rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: var(--glow-cyan);
+  transition: all 0.2s ease-in-out;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &:hover {
+    background: var(--accent-render);
+    color: var(--bg-suite);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.7);
+    transform: translateY(-1px);
+  }
+}
+
+.action-btn {
+  background: var(--bg-input);
+  border: 1px solid var(--border-suite);
+  color: var(--txt-primary);
+  padding: 0.4rem 0.8rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    border-color: var(--accent-render);
+    color: var(--accent-render);
+  }
+
+  &.delete:hover {
+    border-color: var(--accent-rec);
+    color: var(--accent-rec);
+  }
 }

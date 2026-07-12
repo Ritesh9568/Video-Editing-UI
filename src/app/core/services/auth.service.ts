@@ -1,96 +1,84 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
+// File Path: src/app/core/services/auth.service.ts
+import { Injectable, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
-import { jwtDecode } from 'jwt-decode';
-import { LoginRequest, AuthResponse, User } from '../models/user.model';
 import { Observable, tap } from 'rxjs';
+import { jwtDecode } from 'jwt-decode';
 import { environment } from '../../../environments/environment';
+
+export interface UserPayload {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  companyId: string;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   private http = inject(HttpClient);
-  private router = inject(Router);
-  private apiUrl = `${environment.apiUrl}/api/Auth`;
+  private readonly TOKEN_KEY = 'video_portal_token';
 
-  private initialToken = localStorage.getItem('vp_token');
-  token = signal<string | null>(
-    this.initialToken && this.initialToken !== 'null' && this.initialToken !== 'undefined' 
-    ? this.initialToken 
-    : null
-  );
-  
-  role = computed(() => this.decodeRole(this.token()));
-  user = computed(() => this.decodeUser(this.token()));
-  
-  isLoggedIn = computed(() => {
-    const token = this.token();
-    if (!token) return false;
-    return !this.isExpired(token);
-  });
+  // Signals exposed to Components
+  role = signal<string>('');
+  user = signal<UserPayload | null>(null);
 
-  login(request: LoginRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, request).pipe(
+  constructor() {
+    this.restoreSession();
+  }
+
+  // ── Added getToken() helper method to resolve guard and interceptor compiles ──
+  getToken(): string | null {
+    return localStorage.getItem(this.TOKEN_KEY);
+  }
+
+  login(credentials: any): Observable<any> {
+    return this.http.post<any>(`${environment.apiUrl}/api/Auth/login`, credentials).pipe(
       tap(response => {
-        localStorage.setItem('vp_token', response.token);
-        this.token.set(response.token);
+        if (response && response.Token) {
+          localStorage.setItem(this.TOKEN_KEY, response.Token);
+          this.decodeAndSetUser(response.Token);
+        }
       })
     );
   }
 
   logout(): void {
-    localStorage.removeItem('vp_token');
-    this.token.set(null);
-    this.router.navigate(['/login']);
+    localStorage.removeItem(this.TOKEN_KEY);
+    this.role.set('');
+    this.user.set(null);
+    window.location.href = '/login';
   }
 
-  getToken(): string | null {
-    return this.token();
+  isLoggedIn(): boolean {
+    return !!this.getToken();
   }
 
-  private decodeRole(token: string | null): string {
-    if (!token) return '';
-    try {
-      const decoded: any = jwtDecode(token);
-      // Check common role claim names
-      const role = decoded?.role || 
-                   decoded?.['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || 
-                   '';
-      return typeof role === 'string' ? role.toLowerCase() : '';
-    } catch {
-      return '';
+  private restoreSession(): void {
+    const token = this.getToken();
+    if (token) {
+      try {
+        this.decodeAndSetUser(token);
+      } catch {
+        this.logout();
+      }
     }
   }
 
-  private decodeUser(token: string | null): User | null {
-    if (!token) return null;
-    try {
-      const decoded: any = jwtDecode(token);
-      return {
-        id: decoded?.sub || 
-            decoded?.['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] || 
-            '',
-        name: decoded?.name || 
-              decoded?.['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || 
-              '',
-        email: decoded?.email || 
-               decoded?.['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] || 
-               '',
-        role: this.decodeRole(token)
-      };
-    } catch {
-      return null;
-    }
-  }
+  private decodeAndSetUser(token: string): void {
+    const decoded: any = jwtDecode(token);
+    
+    // Map standard token claim URIs corresponding to backend JWT Service
+    const payload: UserPayload = {
+      id: decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] || '',
+      name: decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || '',
+      email: decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] || '',
+      role: decoded['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || '',
+      companyId: decoded['CompanyId'] || ''
+    };
 
-  private isExpired(token: string): boolean {
-    try {
-      const decoded: any = jwtDecode(token);
-      if (!decoded.exp) return false;
-      return (decoded.exp * 1000) < Date.now();
-    } catch {
-      return true;
-    }
+    this.user.set(payload);
+    this.role.set(payload.role);
   }
 }

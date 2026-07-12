@@ -1,7 +1,8 @@
+// File Path: src/app/features/tasks/tasks.component.ts
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormControl } from '@angular/forms';
-import { RouterModule, Router } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { TaskService } from '../../core/services/task.service';
 import { AuthService } from '../../core/services/auth.service';
 import { debounceTime, switchMap } from 'rxjs/operators';
@@ -17,7 +18,6 @@ import { of } from 'rxjs';
 export class TasksComponent implements OnInit {
   private taskService = inject(TaskService);
   private auth = inject(AuthService);
-  private router = inject(Router);
   private fb = inject(FormBuilder);
 
   tasks = signal<any[]>([]);
@@ -29,7 +29,7 @@ export class TasksComponent implements OnInit {
 
   role = this.auth.role;
   isOwnerOrHead = computed(() => ['owner','head'].includes(this.role()));
-  
+
   searchControl = new FormControl('');
   addEditForm: FormGroup;
 
@@ -59,11 +59,11 @@ export class TasksComponent implements OnInit {
   loadTasks(): void {
     this.isLoading.set(true);
     this.taskService.getTasks(this.filters()).subscribe({
-      next: (data) => {
+      next: (data: any[]) => { // Explicit type assigned
         this.tasks.set(data);
         this.isLoading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => { // Explicit type assigned
         this.error.set(err.message || 'Error loading tasks');
         this.isLoading.set(false);
       }
@@ -79,31 +79,37 @@ export class TasksComponent implements OnInit {
   }
 
   toggleStatus(task: any): void {
-    let nextStatus: 'todo' | 'in-progress' | 'review' | 'completed' = 'in-progress';
-    if (task.status === 'todo') nextStatus = 'in-progress';
-    else if (task.status === 'in-progress') nextStatus = 'review';
-    else if (task.status === 'review') nextStatus = 'completed';
-    else if (task.status === 'completed') nextStatus = 'todo';
-    
-    this.taskService.updateStatus(task.id, nextStatus).subscribe(() => {
-      task.status = nextStatus;
+    // Aligned with backend status expectation: assigned -> accepted -> in_progress -> completed
+    let nextStatus: string = 'in_progress';
+    if (task.status === 'assigned') nextStatus = 'accepted';
+    else if (task.status === 'accepted') nextStatus = 'in_progress';
+    else if (task.status === 'in_progress') nextStatus = 'completed';
+    else if (task.status === 'completed') nextStatus = 'assigned';
+
+    this.taskService.updateStatus(task.id, nextStatus).subscribe({
+      next: () => {
+        task.status = nextStatus;
+      },
+      error: (err: any) => console.error(err)
     });
   }
 
   deleteTask(id: string): void {
-    this.taskService.deleteTask(id).subscribe(() => this.loadTasks());
+    this.taskService.deleteTask(id).subscribe({
+      next: () => this.loadTasks(),
+      error: (err: any) => console.error(err)
+    });
   }
 
   submitAddEdit(): void {
     if (this.addEditForm.valid) {
       const taskData = this.addEditForm.value;
-      // For now assuming creation, if update is needed we can add updateTask to service
       this.taskService.createTask(taskData).subscribe({
         next: () => {
           this.showAddModal.set(false);
           this.loadTasks();
         },
-        error: (err) => {
+        error: (err: any) => { // Explicit type assigned
           this.error.set(err.message || 'Error creating task');
         }
       });

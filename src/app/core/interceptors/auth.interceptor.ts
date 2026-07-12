@@ -1,31 +1,27 @@
-import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+// ============================================================
+// FILE: src/app/core/interceptors/auth.interceptor.ts
+// PURPOSE: Attach JWT Bearer token to every outgoing HTTP request.
+//          Works alongside api-response.interceptor.ts.
+// REGISTER: In app.config.ts → provideHttpClient(withInterceptors([authInterceptor, apiResponseInterceptor]))
+//           Order matters: auth runs first so token is attached before the call goes out.
+// ============================================================
+
+import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { AuthService } from '../services/auth.service';
-import { catchError } from 'rxjs/operators';
-import { throwError } from 'rxjs';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  if (req.url.toLowerCase().includes('/auth/login')) {
-    return next(req);
-  }
-
   const authService = inject(AuthService);
   const token = authService.getToken();
 
   if (token) {
-    req = req.clone({
+    const authReq = req.clone({
       setHeaders: {
         Authorization: `Bearer ${token}`
       }
     });
+    return next(authReq);
   }
 
-  return next(req).pipe(
-    catchError((error: HttpErrorResponse) => {
-      if (error.status === 401) {
-        authService.logout();
-      }
-      return throwError(() => error);
-    })
-  );
+  return next(req);
 };

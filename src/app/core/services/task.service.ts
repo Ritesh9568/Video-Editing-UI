@@ -1,40 +1,40 @@
+// File Path: src/app/core/services/task.service.ts
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Task, CreateTaskRequest, UpdateTaskStatusRequest } from '../models/task.model';
 import { environment } from '../../../environments/environment';
 
-@Injectable({ providedIn: 'root' })
+@Injectable({
+  providedIn: 'root'
+})
 export class TaskService {
   private http = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/api/Tasks`;
 
-  getTasks(filters?: any): Observable<Task[]> {
+  getTasks(filters?: any): Observable<any[]> {
     let params = new HttpParams();
     if (filters) {
       Object.keys(filters).forEach(key => {
-        if (filters[key]) {
+        if (filters[key] !== null && filters[key] !== undefined && filters[key] !== '') {
           params = params.set(key, filters[key]);
         }
       });
     }
-    return this.http.get<Task[]>(this.apiUrl, { params });
+    return this.http.get<any[]>(`${environment.apiUrl}/api/Tasks`, { params });
   }
 
-  getTask(id: string): Observable<Task> {
-    return this.http.get<Task>(`${this.apiUrl}/${id}`);
+  getMyTasks(): Observable<any[]> {
+    return this.http.get<any[]>(`${environment.apiUrl}/api/Tasks`);
   }
 
-  createTask(task: CreateTaskRequest): Observable<Task> {
-    return this.http.post<Task>(this.apiUrl, task);
+  createTask(task: any): Observable<any> {
+    return this.http.post<any>(`${environment.apiUrl}/api/Tasks`, task);
   }
 
-  updateStatus(id: string, status: 'todo' | 'in-progress' | 'review' | 'completed'): Observable<Task> {
-    const request: UpdateTaskStatusRequest = { status };
-    return this.http.put<Task>(`${this.apiUrl}/${id}/status`, request);
+  updateStatus(id: number | string, status: string): Observable<any> {
+    return this.http.patch<any>(`${environment.apiUrl}/api/Tasks/${id}/status`, { Status: status });
   }
 
-  deleteTask(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  deleteTask(id: number | string): Observable<any> {
+    return this.http.delete<any>(`${environment.apiUrl}/api/Tasks/${id}`);
   }
 }
