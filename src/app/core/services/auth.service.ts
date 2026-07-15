@@ -1,4 +1,4 @@
-// File Path: src/app/core/services/auth.service.ts
+// FILE: src/app/core/services/auth.service.ts
 import { Injectable, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
@@ -20,7 +20,6 @@ export class AuthService {
   private http = inject(HttpClient);
   private readonly TOKEN_KEY = 'video_portal_token';
 
-  // Signals exposed to Components
   role = signal<string>('');
   user = signal<UserPayload | null>(null);
 
@@ -28,7 +27,6 @@ export class AuthService {
     this.restoreSession();
   }
 
-  // ── Added getToken() helper method to resolve guard and interceptor compiles ──
   getToken(): string | null {
     return localStorage.getItem(this.TOKEN_KEY);
   }
@@ -36,9 +34,10 @@ export class AuthService {
   login(credentials: any): Observable<any> {
     return this.http.post<any>(`${environment.apiUrl}/api/Auth/login`, credentials).pipe(
       tap(response => {
-        if (response && response.Token) {
-          localStorage.setItem(this.TOKEN_KEY, response.Token);
-          this.decodeAndSetUser(response.Token);
+        const token = response?.Token || response?.token;
+        if (token) {
+          localStorage.setItem(this.TOKEN_KEY, token);
+          this.decodeAndSetUser(token);
         }
       })
     );
@@ -52,7 +51,19 @@ export class AuthService {
   }
 
   isLoggedIn(): boolean {
-    return !!this.getToken();
+    const token = this.getToken();
+    if (!token) return false;
+
+    try {
+      const decoded: any = jwtDecode(token);
+      // JWT 'exp' is in seconds, Date.now() is in milliseconds
+      if (decoded && decoded.exp && decoded.exp * 1000 < Date.now()) {
+        return false; // Token is expired
+      }
+      return true;
+    } catch {
+      return false; // Token is invalid/malformed
+    }
   }
 
   private restoreSession(): void {
@@ -61,6 +72,7 @@ export class AuthService {
       try {
         this.decodeAndSetUser(token);
       } catch {
+        // Automatically clears storage and routes to /login if token validation throws
         this.logout();
       }
     }
@@ -68,8 +80,11 @@ export class AuthService {
 
   private decodeAndSetUser(token: string): void {
     const decoded: any = jwtDecode(token);
-    
-    // Map standard token claim URIs corresponding to backend JWT Service
+
+    if (decoded && decoded.exp && decoded.exp * 1000 < Date.now()) {
+      throw new Error('Token is expired');
+    }
+
     const payload: UserPayload = {
       id: decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] || '',
       name: decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || '',

@@ -1,6 +1,8 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DragDropModule, CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
+import { forkJoin } from 'rxjs';
+import { DeliverableService } from '../../core/services/deliverable.service';
 
 @Component({
   selector: 'app-deliverables',
@@ -9,13 +11,12 @@ import { DragDropModule, CdkDragDrop, moveItemInArray, transferArrayItem } from 
   templateUrl: './deliverables.component.html',
   styleUrls: ['./deliverables.component.scss']
 })
-export class DeliverablesComponent {
+export class DeliverablesComponent implements OnInit {
   columns = signal(['Draft', 'In Review', 'Approved', 'Delivered']);
-  
-  deliverables = signal<any[]>([
-    { id: 1, title: 'Promo Video', status: 'Draft', project: 'Alpha', type: 'mp4', assignee: 'Alice', dueDate: '2026-06-01' },
-    { id: 2, title: 'Social Clips', status: 'In Review', project: 'Beta', type: 'zip', assignee: 'Bob', dueDate: '2026-06-05' }
-  ]);
+
+  deliverables = signal<any[]>([]);
+
+  private deliverableService = inject(DeliverableService);
 
   deliverablesByColumn = computed(() => {
     const grouped: any = {};
@@ -27,6 +28,26 @@ export class DeliverablesComponent {
     });
     return grouped;
   });
+
+  ngOnInit(): void {
+    this.loadDeliverables();
+  }
+
+  loadDeliverables(): void {
+    const statuses = this.columns();
+    const calls = statuses.map(s => this.deliverableService.getDeliverablesByStatus(s));
+    if (calls.length === 0) {
+      this.deliverables.set([]);
+      return;
+    }
+    forkJoin(calls).subscribe({
+      next: (resArrays: any[]) => this.deliverables.set(resArrays.flat()),
+      error: (err: any) => {
+        console.error('Failed to load deliverables', err);
+        this.deliverables.set([]);
+      }
+    });
+  }
 
   onDrop(event: CdkDragDrop<any[]>): void {
     if (event.previousContainer === event.container) {

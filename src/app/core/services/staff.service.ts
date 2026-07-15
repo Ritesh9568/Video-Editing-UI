@@ -28,4 +28,8 @@ export class StaffService {
   deleteStaff(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
+  // APPEND OR EDIT EXPORTED HELPER IN: src/app/core/services/staff.service.ts
+  getByIdAsync(id: string | number): Observable<any> {
+    return this.getStaff(id.toString());
+  }
 }

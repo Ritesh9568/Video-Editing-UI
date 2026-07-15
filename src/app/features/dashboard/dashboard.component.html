@@ -1,210 +1,360 @@
+<!-- FILE: src/app/features/dashboard/dashboard.component.html -->
 <div class="dashboard-page">
+  <!-- Navigational Breadcrumbs -->
+  <p-breadcrumb [model]="breadcrumbItems" class="breadcrumb-container block mb-3"></p-breadcrumb>
+
   @if (isLoading()) {
     <div class="skeleton-loader">
       <div class="skeleton title-skeleton"></div>
       <div class="skeleton grid-skeleton"></div>
     </div>
   } @else if (error()) {
-    <div class="error-state">{{ error() }}</div>
+    <div class="error-state">
+      <i class="ti ti-alert-triangle error-icon"></i>
+      <p>{{ error() }}</p>
+    </div>
   } @else {
     @switch (role()) {
       @case ('owner') {
         <div class="dash-view dash-owner">
-          <h2 class="dash-title">Owner dashboard</h2>
-          <p class="dash-sub">Full access</p>
+          <div class="dash-header-section">
+            <h2 class="dash-title">Owner Dashboard</h2>
+            <p class="dash-sub">Enterprise operations & global analytics</p>
+          </div>
+
           <div class="stat-grid">
-            <div class="stat-card">
+            <div class="stat-card card-primary">
               <div class="stat-label">Total Projects</div>
               <div class="stat-value">{{ stats()?.totalProjects || 0 }}</div>
               <i class="ti ti-folder stat-icon"></i>
             </div>
-            <div class="stat-card">
+            <div class="stat-card card-accent">
               <div class="stat-label">Active Tasks</div>
               <div class="stat-value">{{ stats()?.activeTasks || 0 }}</div>
               <i class="ti ti-checkbox stat-icon"></i>
             </div>
-            <div class="stat-card">
+            <div class="stat-card card-warning">
               <div class="stat-label">Pending Deliverables</div>
               <div class="stat-value">{{ stats()?.pendingDeliverables || 0 }}</div>
               <i class="ti ti-file-check stat-icon"></i>
             </div>
-            <div class="stat-card">
+            <div class="stat-card card-success">
               <div class="stat-label">Revenue</div>
               <div class="stat-value">${{ stats()?.revenue || 0 }}</div>
               <i class="ti ti-currency-dollar stat-icon"></i>
             </div>
           </div>
+
+          <!-- Dynamic PrimeNG Charts -->
           <div class="chart-row">
-            <div class="chart-card">Monthly revenue bar chart placeholder</div>
-            <div class="chart-card">Project status donut placeholder</div>
-          </div>
-          <div class="quick-actions">
-            <button class="action-btn">Add Customer</button>
-            <button class="action-btn">Add Staff</button>
-            <button class="action-btn">View Reports</button>
-          </div>
-          <div class="activity-feed">
-            <h3>Recent activity</h3>
-            <div class="feed-list">
-              <div class="feed-item">Project Alpha marked as completed</div>
-              <div class="feed-item">John logged 4 hours on Event B</div>
+            <div class="chart-card">
+              <h3>Task Completion Ring</h3>
+              <div class="chart-container">
+                <p-chart type="doughnut" [data]="taskChartData" [options]="taskChartOptions"></p-chart>
+              </div>
             </div>
+            <div class="chart-card">
+              <h3>Deliverables Status</h3>
+              <div class="chart-container">
+                <p-chart type="bar" [data]="deliverableChartData" [options]="deliverableChartOptions"></p-chart>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action buttons row -->
+          <div class="section-card mb-4">
+            <h3 class="section-title">Quick Actions</h3>
+            <div class="quick-actions">
+              <button pButton type="button" label="Add Customer" icon="pi pi-user-plus" class="p-button-outlined p-button-sm mr-2" (click)="openCustomerModal()"></button>
+              <button pButton type="button" label="Add Staff" icon="pi pi-user" class="p-button-outlined p-button-sm p-button-secondary mr-2" (click)="openStaffModal()"></button>
+              <button pButton type="button" label="View Reports" icon="pi pi-chart-bar" class="p-button-outlined p-button-sm p-button-help" (click)="navigateTo('/reports')"></button>
+            </div>
+          </div>
+
+          <!-- PrimeNG Activity Timeline -->
+          <div class="section-card">
+            <h3 class="section-title">Recent System Activity</h3>
+            <p-timeline [value]="recentActivities" align="left">
+              <ng-template pTemplate="marker" let-activity>
+                <span class="custom-marker shadow-2" [style.backgroundColor]="activity.color">
+                  <i [class]="activity.icon"></i>
+                </span>
+              </ng-template>
+              <ng-template pTemplate="content" let-activity>
+                <div class="timeline-entry">
+                  <span class="timeline-date">{{ activity.date }}</span>
+                  <p class="timeline-desc">{{ activity.description }}</p>
+                </div>
+              </ng-template>
+            </p-timeline>
           </div>
         </div>
       }
+
       @case ('head') {
         <div class="dash-view dash-head">
-          <h2 class="dash-title">Head dashboard</h2>
-          <p class="dash-sub">Manage and assign</p>
+          <div class="dash-header-section">
+            <h2 class="dash-title">Head Dashboard</h2>
+            <p class="dash-sub">Production flow & resource coordination</p>
+          </div>
+
           <div class="stat-grid">
-            <div class="stat-card">
+            <div class="stat-card card-primary">
               <div class="stat-label">My Projects</div>
               <div class="stat-value">12</div>
               <i class="ti ti-folder stat-icon"></i>
             </div>
-            <div class="stat-card">
+            <div class="stat-card card-warning">
               <div class="stat-label">Pending Tasks</div>
               <div class="stat-value">28</div>
               <i class="ti ti-checkbox stat-icon"></i>
             </div>
-            <div class="stat-card">
+            <div class="stat-card card-accent">
               <div class="stat-label">Team Size</div>
               <div class="stat-value">6</div>
               <i class="ti ti-users stat-icon"></i>
             </div>
-            <div class="stat-card">
+            <div class="stat-card card-success">
               <div class="stat-label">This Month Events</div>
               <div class="stat-value">4</div>
               <i class="ti ti-calendar-event stat-icon"></i>
             </div>
           </div>
+
           <div class="chart-row">
-            <div class="chart-card">Task completion ring</div>
-            <div class="chart-card">Deliverables status</div>
+            <div class="chart-card">
+              <h3>Task Completion</h3>
+              <div class="chart-container">
+                <p-chart type="doughnut" [data]="taskChartData" [options]="taskChartOptions"></p-chart>
+              </div>
+            </div>
+            <div class="chart-card">
+              <h3>Deliverables status</h3>
+              <div class="chart-container">
+                <p-chart type="bar" [data]="deliverableChartData" [options]="deliverableChartOptions"></p-chart>
+              </div>
+            </div>
           </div>
-          <div class="quick-actions">
-            <button class="action-btn">Assign Task</button>
-            <button class="action-btn">Create Project</button>
-            <button class="action-btn">Reports</button>
+
+          <div class="section-card mb-4">
+            <h3 class="section-title">Operations Shortcuts</h3>
+            <div class="quick-actions">
+              <button pButton type="button" label="Assign Task" class="p-button-outlined p-button-sm mr-2" (click)="navigateTo('/tasks')"></button>
+              <button pButton type="button" label="Create Project" class="p-button-outlined p-button-sm mr-2 p-button-secondary" (click)="navigateTo('/projects')"></button>
+              <button pButton type="button" label="Reports" class="p-button-outlined p-button-sm p-button-help" (click)="navigateTo('/reports')"></button>
+            </div>
           </div>
-          <div class="team-table-wrap">
-            <table class="team-table">
-              <thead>
+
+          <!-- Real PrimeNG Table with Badges & Avatars -->
+          <div class="section-card">
+            <h3 class="section-title">Editor Availability & Workload</h3>
+            <p-table [value]="editorsList" styleClass="p-datatable-sm">
+              <ng-template pTemplate="header">
                 <tr>
-                  <th>Staff</th>
+                  <th>Staff Member</th>
                   <th>Active Tasks</th>
                   <th>Status</th>
                 </tr>
-              </thead>
-              <tbody>
+              </ng-template>
+              <ng-template pTemplate="body" let-editor>
                 <tr>
-                  <td>Alice (Editor)</td>
-                  <td>5</td>
-                  <td>Available</td>
+                  <td>
+                    <div class="flex-align">
+                      <p-avatar [label]="editor.initials" shape="circle" class="mr-2"></p-avatar>
+                      <span>{{ editor.name }}</span>
+                    </div>
+                  </td>
+                  <td><strong>{{ editor.activeTasks }}</strong></td>
+                  <td>
+                    <p-tag [severity]="editor.severity" [value]="editor.status"></p-tag>
+                  </td>
                 </tr>
-                <tr>
-                  <td>Bob (Shooter)</td>
-                  <td>2</td>
-                  <td>On Site</td>
-                </tr>
-              </tbody>
-            </table>
+              </ng-template>
+            </p-table>
           </div>
         </div>
       }
+
       @case ('editor') {
         <div class="dash-view dash-editor">
-          <h2 class="dash-title">Editor dashboard</h2>
-          <p class="dash-sub">My tasks only</p>
+          <div class="dash-header-section">
+            <h2 class="dash-title">Editor Dashboard</h2>
+            <p class="dash-sub">Current sequence timelines & project logs</p>
+          </div>
+
           <div class="stat-grid">
-            <div class="stat-card">
+            <div class="stat-card card-primary">
               <div class="stat-label">My Open Tasks</div>
               <div class="stat-value">8</div>
               <i class="ti ti-checkbox stat-icon"></i>
             </div>
-            <div class="stat-card">
+            <div class="stat-card card-warning">
               <div class="stat-label">Due Today</div>
               <div class="stat-value">2</div>
               <i class="ti ti-clock stat-icon"></i>
             </div>
-            <div class="stat-card">
+            <div class="stat-card card-success">
               <div class="stat-label">Done This Week</div>
               <div class="stat-value">14</div>
               <i class="ti ti-check stat-icon"></i>
             </div>
-            <div class="stat-card">
+            <div class="stat-card card-accent">
               <div class="stat-label">Pending Deliverables</div>
               <div class="stat-value">3</div>
               <i class="ti ti-file-check stat-icon"></i>
             </div>
           </div>
-          <div class="task-list">
-            <h3>My tasks</h3>
-            <div class="task-items">
-              <div class="task-item">Edit Wedding Highlights</div>
-              <div class="task-item">Color Grade Promo Video</div>
+
+          <div class="section-card mb-4">
+            <h3 class="section-title">My Tasks</h3>
+            <div class="task-list">
+              <div class="task-item">
+                <i class="ti ti-video play-bullet"></i>
+                <span>Edit Wedding Highlights - Alice</span>
+              </div>
+              <div class="task-item">
+                <i class="ti ti-video play-bullet"></i>
+                <span>Color Grade Promo Video - Bob</span>
+              </div>
             </div>
           </div>
-          <div class="deliverables-timeline">
-            <h3>Deliverables</h3>
-            <div class="timeline-scroll">
-              <div class="status-chip">Draft</div>
-              <div class="status-chip">In Review</div>
+
+          <div class="section-card">
+            <h3 class="section-title">Deliverables</h3>
+            <div class="deliverables-timeline">
+              <span class="status-chip badge-draft">Draft</span>
+              <span class="status-chip badge-review">In Review</span>
             </div>
           </div>
         </div>
       }
+
       @case ('shooter') {
         <div class="dash-view dash-shooter">
-          <h2 class="dash-title">Shooter dashboard</h2>
-          <p class="dash-sub">Events and tasks</p>
+          <div class="dash-header-section">
+            <h2 class="dash-title">Shooter Dashboard</h2>
+            <p class="dash-sub">Production event calendar & logs</p>
+          </div>
+
           <div class="stat-grid">
-            <div class="stat-card">
+            <div class="stat-card card-primary">
               <div class="stat-label">Upcoming Events</div>
               <div class="stat-value">3</div>
               <i class="ti ti-calendar-event stat-icon"></i>
             </div>
-            <div class="stat-card">
+            <div class="stat-card card-accent">
               <div class="stat-label">My Tasks</div>
               <div class="stat-value">4</div>
               <i class="ti ti-checkbox stat-icon"></i>
             </div>
-            <div class="stat-card">
+            <div class="stat-card card-warning">
               <div class="stat-label">Hours Today</div>
               <div class="stat-value">0</div>
               <i class="ti ti-clock stat-icon"></i>
             </div>
-            <div class="stat-card">
+            <div class="stat-card card-success">
               <div class="stat-label">Logs This Week</div>
               <div class="stat-value">12</div>
               <i class="ti ti-file stat-icon"></i>
             </div>
           </div>
-          <div class="week-calendar">
-            <div class="day-cell">Mon</div>
-            <div class="day-cell has-event">Tue</div>
-            <div class="day-cell">Wed</div>
-            <div class="day-cell">Thu</div>
-            <div class="day-cell has-event">Fri</div>
-            <div class="day-cell has-event">Sat</div>
-            <div class="day-cell">Sun</div>
+
+          <!-- Migrated to PrimeNG DatePicker -->
+          <div class="section-card mb-4">
+            <h3 class="section-title">Operational Calendar</h3>
+            <div class="calendar-wrap">
+              <p-datepicker [inline]="true" class="w-full"></p-datepicker>
+            </div>
           </div>
-          <div class="task-list">
-            <div class="task-item">Pack Gear for Event</div>
-            <div class="task-item">Upload Raw Footage</div>
+
+          <div class="section-card mb-4">
+            <h3 class="section-title">Preparation Logs</h3>
+            <div class="task-list">
+              <div class="task-item">Pack Gear for Event B</div>
+              <div class="task-item">Upload Raw Footage to Shared NAS</div>
+            </div>
           </div>
-          <div class="quick-log-form">
-            <h3>Log hours</h3>
+
+          <div class="quick-log-form section-card">
+            <h3 class="section-title">Quick Log Hours</h3>
             <form>
               <input type="date" aria-label="Date" title="Date">
               <input type="number" placeholder="Hours" aria-label="Hours" title="Hours">
               <select aria-label="Project" title="Project"><option>Project A</option></select>
-              <textarea placeholder="Notes" aria-label="Notes" title="Notes"></textarea>
-              <button type="submit" class="action-btn">Save</button>
+              <textarea placeholder="Notes" aria-label="Notes" title="Notes" rows="2"></textarea>
+              <button pButton type="submit" label="Save Hours" class="p-button-primary mt-2"></button>
             </form>
           </div>
         </div>
       }
     }
+  }
+
+  <!-- Add Customer Shortcut Modal -->
+  @if (showCustomerModal()) {
+    <div class="modal-overlay" (click)="showCustomerModal.set(false)"></div>
+    <div class="modal-card">
+      <h3>Quick Add Customer</h3>
+      <form [formGroup]="customerForm" (ngSubmit)="submitCustomerShortcut()">
+        <div class="form-group">
+          <label>Studio *</label>
+          <select formControlName="studioId" aria-label="Studio Assignment" title="Studio Assignment">
+            <option [value]="null" disabled>Select Studio</option>
+            @for (studio of studios(); track studio.id || studio.Id) {
+              <option [value]="studio.id || studio.Id">{{ studio.name || studio.Name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Couple Name *</label>
+          <input formControlName="coupleName" placeholder="e.g. Michael & Sarah">
+        </div>
+
+        <div class="form-group">
+          <label>Email *</label>
+          <input formControlName="email" type="email" placeholder="example@email.com">
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" (click)="showCustomerModal.set(false)">Cancel</button>
+          <button type="submit" class="btn-save" [disabled]="customerForm.invalid">Save</button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- Add Staff Shortcut Modal -->
+  @if (showStaffModal()) {
+    <div class="modal-overlay" (click)="showStaffModal.set(false)"></div>
+    <div class="modal-card">
+      <h3>Quick Add Staff</h3>
+      <form [formGroup]="staffForm" (ngSubmit)="submitStaffShortcut()">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input formControlName="fullName" placeholder="John Doe">
+        </div>
+
+        <div class="form-group">
+          <label>Email *</label>
+          <input formControlName="email" type="email" placeholder="john.doe@email.com">
+        </div>
+
+        <div class="form-group">
+          <label>Role *</label>
+          <select formControlName="role" aria-label="Role" title="Role">
+            <option value="editor">Editor</option>
+            <option value="shooter">Shooter</option>
+            <option value="head">Head</option>
+            <option value="owner">Owner</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" (click)="showStaffModal.set(false)">Cancel</button>
+          <button type="submit" class="btn-save" [disabled]="staffForm.invalid">Save</button>
+        </div>
+      </form>
+    </div>
   }
 </div>

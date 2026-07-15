@@ -1,25 +1,32 @@
+<!-- FILE: src/app/features/studios/studios.component.html -->
 <div class="studios-page">
   <div class="page-header">
     <h2 class="page-title">Studios</h2>
-    <button class="btn-add" (click)="showModal.set(true)">Add Studio</button>
+    <button class="btn-add" (click)="selectedStudio.set(null); studioForm.reset(); showModal.set(true)">Add Studio</button>
   </div>
 
   <div class="studios-grid">
-    @for (studio of studios(); track studio.id) {
+    @for (studio of studios(); track studio.id || studio.Id) {
       <div class="studio-card">
         <div class="studio-header">
-          <h3>{{ studio.name }}</h3>
-          <span class="availability-badge" [class.available]="studio.status === 'Available'">{{ studio.status }}</span>
+          <h3>{{ studio.name || studio.Name }}</h3>
+          <span class="availability-badge available">Active</span>
         </div>
         <div class="studio-details">
-          <p>Location: {{ studio.location }}</p>
-          <p>Capacity: {{ studio.capacity }}</p>
+          <p><strong>Remarks / Note:</strong></p>
+          <p class="head-note">{{ studio.headNote || studio.HeadNote || 'No notes added.' }}</p>
         </div>
         <div class="studio-actions">
-          <button class="action-btn">Edit</button>
-          <button class="action-btn delete">Delete</button>
+          <button class="action-btn edit" (click)="editStudio(studio)">
+            <i class="ti ti-edit"></i> Edit
+          </button>
+          <button class="action-btn delete" (click)="deleteStudio(studio.id || studio.Id)">
+            <i class="ti ti-trash"></i> Delete
+          </button>
         </div>
       </div>
+    } @empty {
+      <div class="no-studios">No studios registered.</div>
     }
   </div>
 
@@ -27,18 +34,18 @@
     <div class="modal-overlay" (click)="showModal.set(false)"></div>
     <div class="modal-card">
       <h3>{{ selectedStudio() ? 'Edit Studio' : 'Add Studio' }}</h3>
-      <form [formGroup]="studioForm">
-        <input formControlName="name" placeholder="Studio Name">
-        <input formControlName="location" placeholder="Location">
-        <input formControlName="capacity" type="number" placeholder="Capacity">
-        <select formControlName="status" aria-label="Status" title="Status">
-          <option value="Available">Available</option>
-          <option value="In Use">In Use</option>
-          <option value="Maintenance">Maintenance</option>
-        </select>
+      <form [formGroup]="studioForm" (ngSubmit)="submit()">
+        <div class="form-group">
+          <label>Studio Name *</label>
+          <input formControlName="name" placeholder="e.g. Main NYC Studio">
+        </div>
+        <div class="form-group">
+          <label>Head Note</label>
+          <textarea formControlName="headNote" placeholder="Notes, camera setup capacity, details..."></textarea>
+        </div>
         <div class="form-actions">
-          <button type="button" (click)="showModal.set(false)">Cancel</button>
-          <button type="submit">Save</button>
+          <button type="button" class="btn-cancel" (click)="showModal.set(false)">Cancel</button>
+          <button type="submit" class="btn-save" [disabled]="studioForm.invalid">Save</button>
         </div>
       </form>
     </div>

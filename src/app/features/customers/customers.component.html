@@ -1,58 +1,162 @@
+<!-- FILE: src/app/features/customers/customers.component.html -->
 <div class="customers-page">
   <div class="page-header">
     <h2 class="page-title">Customers</h2>
-    <button class="btn-add" (click)="showPanel.set(true)">Add Customer</button>
+    <button class="btn-add" (click)="selectedCustomer.set(null); customerForm.reset(); showPanel.set(true)">
+      <i class="ti ti-plus"></i> Add Customer
+    </button>
   </div>
 
   <div class="search-filter-bar">
-    <input type="text" placeholder="Search customers..." class="search-input">
-    <select class="status-filter" aria-label="Status filter" title="Status filter">
-      <option value="">All Status</option>
-      <option value="active">Active</option>
-      <option value="inactive">Inactive</option>
-    </select>
+    <div class="search-input-wrap">
+      <i class="ti ti-search search-icon"></i>
+      <input type="text" placeholder="Search customers..." class="search-input">
+    </div>
   </div>
 
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th>Company</th>
-        <th>Contact</th>
-        <th>Email</th>
-        <th>Phone</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for(customer of customers(); track customer.id) {
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
         <tr>
-          <td>{{ customer.company }}</td>
-          <td>{{ customer.name }}</td>
-          <td>{{ customer.email }}</td>
-          <td>{{ customer.phone }}</td>
-          <td>
-            <button class="action-btn">Edit</button>
-          </td>
+          <th>Couple Name</th>
+          <th>Studio</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Event Location</th>
+          <th class="actions-col">Actions</th>
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for(customer of customers(); track customer.id || customer.Id) {
+          <tr>
+            <td><strong>{{ customer.coupleName || customer.CoupleName }}</strong></td>
+            <td>
+              <span class="studio-badge">{{ customer.studioName || customer.StudioName || 'Unassigned' }}</span>
+            </td>
+            <td>{{ customer.email || customer.Email }}</td>
+            <td>{{ customer.phonePrimary || customer.PhonePrimary || '-' }}</td>
+            <td>{{ customer.eventLocation || customer.EventLocation || '-' }}</td>
+            <td class="actions-col">
+              <div class="action-buttons">
+                <button class="action-btn edit" (click)="editCustomer(customer)">
+                  <i class="ti ti-edit"></i> Edit
+                </button>
+                <button class="action-btn delete" (click)="deleteCustomer(customer.id || customer.Id)">
+                  <i class="ti ti-trash"></i> Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty-row">No customers registered.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 
   @if(showPanel()) {
     <div class="slide-panel-overlay" (click)="showPanel.set(false)"></div>
     <div class="slide-panel">
-      <h3>{{ selectedCustomer() ? 'Edit Customer' : 'Add Customer' }}</h3>
-      <form [formGroup]="customerForm" (ngSubmit)="submit()">
-        <input formControlName="company" placeholder="Company">
-        <input formControlName="name" placeholder="Contact Name">
-        <input formControlName="email" placeholder="Email">
-        <input formControlName="phone" placeholder="Phone">
-        <input formControlName="address" placeholder="Address">
-        <div class="form-actions">
-          <button type="button" (click)="showPanel.set(false)">Cancel</button>
-          <button type="submit">Save</button>
-        </div>
-      </form>
+      <div class="panel-header">
+        <h3>{{ selectedCustomer() ? 'Edit Customer' : 'Add Customer' }}</h3>
+        <button class="btn-close" (click)="showPanel.set(false)" aria-label="Close Panel">
+          <i class="ti ti-x"></i>
+        </button>
+      </div>
+
+      <div class="panel-body">
+        <form [formGroup]="customerForm" (ngSubmit)="submit()">
+
+          <div class="form-grid">
+            <!-- Studio Assignment -->
+            <div class="form-group full-width">
+              <label>Studio *</label>
+              <select formControlName="studioId" aria-label="Studio Assignment" title="Studio Assignment">
+                <option [value]="null" disabled>Select Studio</option>
+                @for (studio of studios(); track studio.id || studio.Id) {
+                  <option [value]="studio.id || studio.Id">{{ studio.name || studio.Name }}</option>
+                }
+              </select>
+              @if(customerForm.get('studioId')?.touched && customerForm.get('studioId')?.invalid) {
+                <span class="error-msg">Studio assignment is required.</span>
+              }
+            </div>
+
+            <!-- Couple Name -->
+            <div class="form-group full-width">
+              <label>Couple Name *</label>
+              <input formControlName="coupleName" placeholder="e.g. Michael & Sarah">
+              @if(customerForm.get('coupleName')?.touched && customerForm.get('coupleName')?.invalid) {
+                <span class="error-msg">Couple name is required.</span>
+              }
+            </div>
+
+            <!-- Bride & Groom -->
+            <div class="form-group">
+              <label>Bride Name</label>
+              <input formControlName="brideName" placeholder="Bride Name">
+            </div>
+
+            <div class="form-group">
+              <label>Groom Name</label>
+              <input formControlName="groomName" placeholder="Groom Name">
+            </div>
+
+            <!-- Phones -->
+            <div class="form-group">
+              <label>Primary Phone</label>
+              <input formControlName="phonePrimary" placeholder="Primary Phone">
+            </div>
+
+            <div class="form-group">
+              <label>Secondary Phone</label>
+              <input formControlName="phoneSecondary" placeholder="Secondary Phone">
+            </div>
+
+            <!-- Email Address -->
+            <div class="form-group full-width">
+              <label>Email Address *</label>
+              <input formControlName="email" type="email" placeholder="example@email.com">
+              @if(customerForm.get('email')?.touched && customerForm.get('email')?.invalid) {
+                <span class="error-msg">
+                  @if(customerForm.get('email')?.errors?.['required']) { Email is required. }
+                  @if(customerForm.get('email')?.errors?.['email']) { Please enter a valid email address. }
+                </span>
+              }
+            </div>
+
+            <!-- Address -->
+            <div class="form-group full-width">
+              <label>Address</label>
+              <input formControlName="address" placeholder="Address">
+            </div>
+
+            <!-- Event Location & Package -->
+            <div class="form-group">
+              <label>Event Location</label>
+              <input formControlName="eventLocation" placeholder="Event Location">
+            </div>
+
+            <div class="form-group">
+              <label>Package Type</label>
+              <input formControlName="packageType" placeholder="Package Type">
+            </div>
+
+            <!-- Notes -->
+            <div class="form-group full-width">
+              <label>Notes</label>
+              <textarea formControlName="notes" rows="3" placeholder="Notes..."></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" (click)="showPanel.set(false)">Cancel</button>
+            <button type="submit" class="btn-save" [disabled]="customerForm.invalid">Save</button>
+          </div>
+        </form>
+      </div>
     </div>
   }
 </div>

@@ -1,3 +1,4 @@
+// FILE: src/app/core/services/worklog.service.ts
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -12,6 +13,10 @@ export class WorkLogService {
   getWorkLogs(taskId?: string): Observable<WorkLog[]> {
     const url = taskId ? `${this.apiUrl}/task/${taskId}` : this.apiUrl;
     return this.http.get<WorkLog[]>(url);
+  }
+
+  getByStaffAsync(staffId: number): Observable<WorkLog[]> {
+    return this.http.get<WorkLog[]>(`${this.apiUrl}/by-staff/${staffId}`);
   }
 
   addWorkLog(log: Partial<WorkLog>): Observable<WorkLog> {

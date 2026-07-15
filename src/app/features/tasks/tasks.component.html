@@ -1,3 +1,4 @@
+<!-- FILE: src/app/features/tasks/tasks.component.html -->
 <div class="tasks-page">
   <div class="tasks-header">
     <h2 class="page-title">Tasks</h2>
@@ -13,32 +14,10 @@
       <i class="ti ti-search"></i>
       <input type="text" [formControl]="searchControl" placeholder="Search tasks...">
     </div>
-    <select class="filter-select" aria-label="Status Filter" title="Status Filter">
-      <option value="">All Status</option>
-      <option value="todo">Todo</option>
-      <option value="in-progress">In Progress</option>
-      <option value="review">Review</option>
-      <option value="completed">Completed</option>
-    </select>
-    <select class="filter-select" aria-label="Priority Filter" title="Priority Filter">
-      <option value="">All Priorities</option>
-      <option value="high">High</option>
-      <option value="medium">Medium</option>
-      <option value="low">Low</option>
-    </select>
-    @if(isOwnerOrHead()) {
-      <select class="filter-select" aria-label="Assignee Filter" title="Assignee Filter">
-        <option value="">All Assignees</option>
-      </select>
-    }
-    <input type="date" class="filter-date" aria-label="Filter Date" title="Filter Date">
   </div>
 
   @if(isLoading()) {
     <div class="skeleton-list">
-      <div class="skeleton-row"></div>
-      <div class="skeleton-row"></div>
-      <div class="skeleton-row"></div>
       <div class="skeleton-row"></div>
       <div class="skeleton-row"></div>
     </div>
@@ -49,30 +28,27 @@
     </div>
   } @else if(tasks().length === 0) {
     <div class="empty-state">
-      <i class="ti ti-checkbox icon"></i>
       <p>No tasks found</p>
-      @if(isOwnerOrHead()) {
-        <button class="btn-add" (click)="showAddModal.set(true)">Create first task</button>
-      }
     </div>
   } @else {
     <div class="tasks-list">
-      @for(task of tasks(); track task.id) {
-        <div class="task-row" (click)="openDetail(task)" [class.task-row--selected]="selectedTask()?.id === task.id">
-          <div class="priority-badge" [class]="'priority-' + task.priority">{{ task.priority }}</div>
-          <div class="task-title">{{ task.title }}</div>
-          <div class="project-tag" [routerLink]="['/projects', task.projectId]">{{ task.projectName || 'Project' }}</div>
+      @for(task of tasks(); track task.id || task.Id) {
+        <div class="task-row" (click)="openDetail(task)" [class.task-row--selected]="(selectedTask()?.id || selectedTask()?.Id) === (task.id || task.Id)">
+          <div class="priority-badge" [class]="'priority-' + (task.priority || task.Priority)">{{ task.priority || task.Priority }}</div>
+          <div class="task-title">{{ task.taskTitle || task.TaskTitle || task.title }}</div>
+          <div class="project-tag" [routerLink]="['/projects', task.projectId || task.ProjectId]">{{ task.projectTitle || task.ProjectTitle || 'Project' }}</div>
           <div class="assignee-info">
-            <!-- Avatar/Name -->
+            <i class="ti ti-user"></i> {{ task.assignedToName || task.AssignedToName || 'Unassigned' }}
           </div>
-          <div class="due-date" [class.overdue]="task.isOverdue">{{ task.dueDate }}</div>
-          <div class="status-chip" [class]="'status-' + task.status" (click)="$event.stopPropagation(); toggleStatus(task)">
-            {{ task.status }}
+          <div class="due-date">{{ task.deadline || task.Deadline | date:'mediumDate' }}</div>
+          <div class="status-chip" [class]="'status-' + (task.status || task.Status)" (click)="$event.stopPropagation(); toggleStatus(task)">
+            {{ task.status || task.Status }}
           </div>
           <div class="action-menu">
             @if(isOwnerOrHead()) {
-              <button>Edit</button>
-              <button (click)="$event.stopPropagation(); deleteTask(task.id)">Delete</button>
+              <button class="delete-btn" (click)="$event.stopPropagation(); deleteTask(task.id || task.Id)">
+                <i class="ti ti-trash"></i> Delete
+              </button>
             }
           </div>
         </div>
@@ -84,9 +60,11 @@
     <div class="detail-overlay" (click)="closeDetail()"></div>
     <div class="detail-panel">
       <button class="close-btn" (click)="closeDetail()">X</button>
-      <h3>{{ selectedTask().title }}</h3>
+      <h3>{{ selectedTask().taskTitle || selectedTask().TaskTitle }}</h3>
       <div class="detail-body">
-        <!-- Details, comments, logs -->
+        <p><strong>Instructions:</strong> {{ selectedTask().instructions || selectedTask().Instructions || 'None provided.' }}</p>
+        <p><strong>Type:</strong> {{ selectedTask().taskType || selectedTask().TaskType }}</p>
+        <p><strong>Notes:</strong> {{ selectedTask().notes || selectedTask().Notes || 'None' }}</p>
       </div>
     </div>
   }
@@ -94,13 +72,70 @@
   @if(showAddModal()) {
     <div class="modal-overlay" (click)="showAddModal.set(false)"></div>
     <div class="modal-card" (click)="$event.stopPropagation()">
-      <h3>Add task</h3>
+      <h3>Add Task</h3>
       <form [formGroup]="addEditForm" (ngSubmit)="submitAddEdit()">
-        <input type="text" formControlName="title" placeholder="Title">
-        <!-- Other inputs -->
+        
+        <div class="form-group">
+          <label>Project *</label>
+          <select formControlName="projectId" aria-label="Project" title="Project">
+            <option [value]="null" disabled>Select Project</option>
+            @for (proj of projectsList(); track proj.id || proj.Id) {
+              <option [value]="proj.id || proj.Id">{{ proj.projectTitle || proj.ProjectTitle }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Assign To *</label>
+          <select formControlName="assignedTo" aria-label="Assignee" title="Assignee">
+            <option [value]="null" disabled>Select Staff</option>
+            @for (staff of staffList(); track staff.id || staff.Id) {
+              <option [value]="staff.id || staff.Id">{{ staff.fullName || staff.FullName }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Task Title *</label>
+          <input type="text" formControlName="taskTitle" placeholder="Task Title">
+        </div>
+
+        <div class="form-group">
+          <label>Task Type *</label>
+          <select formControlName="taskType" aria-label="Task Type" title="Task Type">
+            <option value="Editing">Editing</option>
+            <option value="Shooting">Shooting</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Priority *</label>
+          <select formControlName="priority" aria-label="Priority" title="Priority">
+            <option value="normal">Normal</option>
+            <option value="high">High</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Deadline</label>
+          <input type="date" formControlName="deadline">
+        </div>
+
+        <div class="form-group">
+          <label>Instructions</label>
+          <textarea formControlName="instructions" placeholder="Instructions..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea formControlName="notes" placeholder="Notes..."></textarea>
+        </div>
+
         <div class="modal-actions">
-          <button type="button" (click)="showAddModal.set(false)">Cancel</button>
-          <button type="submit">Save</button>
+          <button type="button" class="btn-cancel" (click)="showAddModal.set(false)">Cancel</button>
+          <button type="submit" class="btn-save" [disabled]="addEditForm.invalid">Save</button>
         </div>
       </form>
     </div>

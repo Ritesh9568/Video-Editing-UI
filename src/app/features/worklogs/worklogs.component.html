@@ -1,3 +1,4 @@
+<!-- FILE: src/app/features/worklogs/worklogs.component.html -->
 <div class="worklogs-page">
   <div class="page-header">
     <h2 class="page-title">Work Logs</h2>
@@ -8,20 +9,22 @@
     <thead>
       <tr>
         <th>Date</th>
-        <th>User</th>
+        <th>Staff</th>
         <th>Project</th>
         <th>Type</th>
+        <th>Summary</th>
         <th>Hours</th>
       </tr>
     </thead>
     <tbody>
-      @for(log of logs(); track log.id) {
+      @for(log of logs(); track log.id || log.Id) {
         <tr>
-          <td>{{ log.date }}</td>
-          <td>{{ log.user }}</td>
-          <td>{{ log.project }}</td>
-          <td><span class="type-badge">{{ log.type }}</span></td>
-          <td class="hours-col">{{ log.hours }}h</td>
+          <td>{{ log.logDate || log.LogDate | date:'mediumDate' }}</td>
+          <td><strong>{{ log.editorName || log.EditorName }}</strong></td>
+          <td>{{ log.projectTitle || log.ProjectTitle || 'General' }}</td>
+          <td><span class="type-badge">{{ log.logType || log.LogType }}</span></td>
+          <td>{{ log.workSummary || log.WorkSummary }}</td>
+          <td class="hours-col">{{ getHours(log) }}h</td>
         </tr>
       }
     </tbody>
@@ -31,17 +34,45 @@
     <div class="modal-overlay" (click)="showForm.set(false)"></div>
     <div class="modal-card">
       <h3>Log Time</h3>
-      <form>
-        <input type="date" aria-label="Date" title="Date">
-        <select aria-label="Type" title="Type">
-          <option value="Editing">Editing</option>
-          <option value="Shooting">Shooting</option>
-          <option value="Admin">Admin</option>
-        </select>
-        <input type="number" placeholder="Hours" step="0.5" aria-label="Hours" title="Hours">
+      <form [formGroup]="workLogForm" (ngSubmit)="submitWorkLog()">
+        
+        <div class="form-group">
+          <label>Project</label>
+          <select formControlName="projectId" aria-label="Project" title="Project">
+            <option [value]="null">General / No Project</option>
+            @for (p of projects(); track p.id || p.Id) {
+              <option [value]="p.id || p.Id">{{ p.projectTitle || p.ProjectTitle }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Date *</label>
+          <input type="date" formControlName="logDate">
+        </div>
+
+        <div class="form-group">
+          <label>Type *</label>
+          <select formControlName="logType" aria-label="Log Type" title="Log Type">
+            <option value="work">Work</option>
+            <option value="leave">Leave</option>
+            <option value="week_off">Week Off</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Hours Worked *</label>
+          <input type="number" step="0.5" formControlName="hours" placeholder="Hours (e.g. 4.5)">
+        </div>
+
+        <div class="form-group">
+          <label>Summary *</label>
+          <textarea formControlName="workSummary" placeholder="What did you work on?"></textarea>
+        </div>
+
         <div class="form-actions">
-          <button type="button" (click)="showForm.set(false)">Cancel</button>
-          <button type="button" (click)="showForm.set(false)">Save</button>
+          <button type="button" class="btn-cancel" (click)="showForm.set(false)">Cancel</button>
+          <button type="submit" class="btn-save" [disabled]="workLogForm.invalid">Save</button>
         </div>
       </form>
     </div>

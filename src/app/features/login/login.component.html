@@ -1,122 +1,74 @@
-<div class="login-page">
-  <canvas #bgCanvas class="bg-canvas"></canvas>
-  <div class="grain"></div>
-  
-  <div class="timeline-strip">
-    <div class="tl-track tl-track--v">
-      <div class="tl-clips">
-        <div class="tl-clip clip-1"></div>
-        <div class="tl-clip clip-2"></div>
-        <div class="tl-clip clip-3"></div>
-        <div class="tl-clip clip-4"></div>
-        <div class="tl-clip clip-5"></div>
-      </div>
-    </div>
-    <div class="tl-track tl-track--a">
-      <div class="tl-clips">
-        <div class="tl-waveform" id="waveformTop"></div>
-      </div>
-    </div>
-    <div class="tl-playhead"></div>
-  </div>
+<!-- FILE: src/app/features/login/login.component.html -->
+<div class="login-wrapper">
+  <!-- System Clock Header -->
+ 
 
-  <div class="login-card" [class.card--shake]="shaking()">
-    <div class="scanlines"></div>
-    <div class="brand">
-      <div class="brand-icon">
-        <span class="play-icon">▶</span>
-        <div class="rec-dot"></div>
+  <div class="login-container">
+    <!-- Animated Timeline/Render bar for video theme branding -->
+    <div class="timeline-loader"></div>
+
+    <div class="login-header">
+      <div class="brand-logo">
+        <img src="/logo.png" alt="VideoPortal Logo" class="logo-image" />
       </div>
-      <h1>VideoPortal</h1>
-      <div class="timecode" id="timecode">01:02:45:00</div>
+      <h2>VideoPortal</h2>
+      <p class="subtitle">Studio Operations Management</p>
     </div>
-    <div class="waveform-bar" id="waveformMid"></div>
-    
+
     <form [formGroup]="form" (ngSubmit)="submit()">
-      <div class="field" [class.field--active]="usernameActive">
-        <label>
-          <span class="field-track">V1</span>
-          Username
-        </label>
-        <div class="input-wrap">
-          <span class="input-icon">◈</span>
-          <input formControlName="username" type="text" placeholder="Enter username" autocomplete="username" (focus)="usernameActive=true" (blur)="usernameActive=false">
-          <div class="input-line"></div>
-        </div>
+      <!-- Username Field -->
+      <div class="field">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          pInputText
+          formControlName="username"
+          type="text"
+          autocomplete="username"
+          placeholder="Enter your username"
+          [class.ng-invalid]="form.get('username')?.invalid && form.get('username')?.touched" />
         @if(form.get('username')?.invalid && form.get('username')?.touched) {
-          <span class="err">
-            <span class="err-icon">⚠</span>
-            Username is required
-          </span>
+          <small class="err">Username is required.</small>
         }
       </div>
 
-      <div class="field" [class.field--active]="pwdActive">
-        <label>
-          <span class="field-track">V2</span>
-          Password
-        </label>
-        <div class="input-wrap pwd-wrap">
-          <span class="input-icon">⬡</span>
-          <input formControlName="passwords" [type]="showPwd() ? 'text' : 'password'" placeholder="Enter password" autocomplete="current-password" (focus)="pwdActive=true" (blur)="pwdActive=false">
-          <div class="input-line"></div>
-          <button type="button" class="eye-btn" (click)="showPwd.set(!showPwd())">
-            <span class="eye-icon">{{ showPwd() ? '◎' : '◉' }}</span>
-          </button>
-        </div>
+      <!-- Password Field -->
+      <div class="field">
+        <label for="passwords">Password</label>
+        <p-password
+          id="passwords"
+          formControlName="passwords"
+          [toggleMask]="true"
+          [feedback]="false"
+          placeholder="Enter your password"
+          [class.ng-invalid]="form.get('passwords')?.invalid && form.get('passwords')?.touched" />
         @if(form.get('passwords')?.invalid && form.get('passwords')?.touched) {
-          <span class="err">
-            <span class="err-icon">⚠</span>
-            Password is required
-          </span>
+          <small class="err">Password is required.</small>
         }
       </div>
 
-      @if(error()) {
-        <div class="alert">
-          <span class="alert-icon">▮▮</span>
-          {{ error() }}
+      <!-- Helper Row: Remember Me & Forgot Password -->
+      <div class="form-helpers">
+        <div class="remember-me">
+          <input type="checkbox" id="remember" class="custom-checkbox">
+          <label for="remember">Remember me</label>
         </div>
+        <a href="javascript:void(0)" class="forgot-pwd">Forgot password?</a>
+      </div>
+
+      <!-- Error Alert Message -->
+      @if(error()) {
+        <p-message severity="error" [text]="error()"></p-message>
       }
 
-      <button type="submit" class="btn-primary" [disabled]="loading()">
-        @if(loading()) {
-          <span class="spinner"></span>
-          <span>Rendering...</span>
-        } @else {
-          <span class="btn-icon">▶</span>
-          <span>Sign In</span>
-        }
-        <div class="btn-fill"></div>
+      <!-- Submit Action Button -->
+      <button
+        pButton
+        type="submit"
+        label="Sign In"
+        [loading]="loading()"
+        class="btn-primary">
       </button>
     </form>
-
-    <div class="tape-markers">
-      <div class="tape-mark"></div>
-      <div class="tape-mark"></div>
-      <div class="tape-mark"></div>
-      <div class="tape-mark"></div>
-      <div class="tape-mark"></div>
-      <div class="tape-mark"></div>
-      <div class="tape-mark"></div>
-      <div class="tape-mark"></div>
-    </div>
-  </div>
-
-  <div class="timeline-strip timeline-strip--bottom">
-    <div class="tl-track tl-track--a">
-      <div class="tl-clips">
-        <div class="tl-waveform" id="waveformBot"></div>
-      </div>
-    </div>
-    <div class="tl-track tl-track--v">
-      <div class="tl-clips">
-        <div class="tl-clip clip-6"></div>
-        <div class="tl-clip clip-7"></div>
-        <div class="tl-clip clip-8"></div>
-        <div class="tl-clip clip-9"></div>
-      </div>
-    </div>
-    <div class="tl-playhead tl-playhead--bottom"></div>
   </div>
 </div>
